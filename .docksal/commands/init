@@ -1,0 +1,22 @@
+## Initialize full Docksal project (stack + site)
+## Usage: fin init
+
+set -e
+
+echo -e "\033[42m STEP 1 \033[0m Starting Docker stack"
+
+# If stack is already running → reset it fully
+if [[ $DOCKER_RUNNING == "true" ]]; then
+    fin reset -f
+else
+    fin up
+fi
+
+echo "Waiting for PostgreSQL to initialize"
+sleep 8
+
+echo -e "\033[42m STEP 2 \033[0m Initializing project"
+fin init-site
+
+echo -e "\033[42m DONE \033[0m Environment initialized!"
+echo -e "Open: \033[1;33mhttp://${VIRTUAL_HOST}\033[0m"

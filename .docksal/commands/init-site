@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+
+## Initialize Symfony project inside CLI container
+## Usage: fin init-site
+
+set -e
+
+echo "Checking DB availability"
+until fin exec pg_isready -h db -p 5432; do
+  echo "Waiting for DB..."
+  sleep 1
+done
+echo "Database is ready!"
+
+# Copy env file if not exists
+if [[ ! -f .env ]]; then
+  echo "Copying .env file"
+  cp .env.dist .env
+else
+  echo ".env already exists."
+fi
+
+echo "Installing composer dependencies..."
+fin exec composer install --no-interaction
+
+echo "Running database migrations..."
+fin exec php bin/console doctrine:migrations:migrate --no-interaction || true
+
+echo "Loading fixtures..."
+fin exec php bin/console doctrine:fixtures:load --append --no-interaction || true
+
+echo "Project initialized!"
+echo "----------------------------------"
+echo "email: admin@example.com"
+echo "password: test123"
+echo "----------------------------------"

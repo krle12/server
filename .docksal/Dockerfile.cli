@@ -1,0 +1,14 @@
+FROM docksal/cli:php8.3-3.8
+
+# 1. Instaliraj sistemske biblioteke potrebne za kompajliranje MongoDB-a
+# libssl-dev i pkg-config su KLJUČNI za mongodb driver
+RUN apt-get update && apt-get install -y \
+    libssl-dev \
+    pkg-config \
+    postgresql-client \
+    && rm -rf /var/lib/apt/lists/*
+
+# 2. Instaliraj MongoDB ekstenziju preko PECL-a (PHP Extension Community Library)
+# Ovo skida source code i kompajlira ga za tvoju verziju PHP-a (8.3)
+RUN pecl install mongodb \
+    && docker-php-ext-enable mongodb
